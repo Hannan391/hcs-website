@@ -3,14 +3,51 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Hannan Computers & Printers - printing, online services, jobs information and computer products in Mamukanjan.">
-  <title>HCS | Hannan Computers & Printers</title>
-  <link rel="preconnect" href="https://drive.google.com">
-  <link rel="preconnect" href="https://script.google.com">
+  <title>Printing, Online Apply &amp; Computer Shop in Mamu Kanjan | HCS Hannan Computers &amp; Printers</title>
+  <meta name="description" content="Hannan Computers & Printers (HCS), Bangla Chowk, Mamu Kanjan (Mamukanjan): printing, photocopy, online apply, graphic design, jobs information and computer products.">
+  <link rel="canonical" href="https://hannancs.com/">
+
+  <!-- Share preview (WhatsApp / Facebook) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="HCS | Hannan Computers & Printers, Mamu Kanjan">
+  <meta property="og:description" content="Printing, online apply, graphic design, jobs information and computer products at Bangla Chowk, Mamu Kanjan.">
+  <meta property="og:url" content="https://hannancs.com/">
+  <!-- Add a logo/shop photo (1200x630) as assets/og-image.jpg, then remove this comment:
+  <meta property="og:image" content="https://hannancs.com/assets/og-image.jpg"> -->
+
+  <!-- Removed: unused preconnect to drive.google.com and script.google.com (PageSpeed: unused) -->
   <link rel="stylesheet" href="assets/vendor/bootstrap-icons.css">
   <link rel="stylesheet" href="assets/styles.css?v=20261009-blue-actions">
+
+  <!-- Layout-shift fix: reserve space for header (injected by JS) and hero so the page does not jump.
+       Adjust 72px to your real header height if needed. -->
+  <style>
+    #site-header{min-height:72px}
+    .hero{min-height:420px}
+    .urdu-line{direction:rtl;font-size:1.15rem;margin:.6rem 0 0;font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq",system-ui,sans-serif;line-height:2}
+    .wa-float{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;background:#25d366;color:#073b1a;font-weight:700;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+  </style>
+
   <script src="assets/data.js" defer></script>
   <script src="assets/app.js?v=20261011-customer-email1" defer></script>
+
+  <!-- Local business info for Google. Add "telephone" and "openingHours" once confirmed. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "name": "Hannan Computers & Printers (HCS)",
+    "url": "https://hannancs.com/",
+    "description": "Printing, photocopy, scanning, online apply, graphic design, flex banners, visiting cards, passport size photos, mug printing, vehicle registration and transfer, and computer products.",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Bangla Chowk",
+      "addressLocality": "Mamu Kanjan",
+      "addressRegion": "Punjab",
+      "addressCountry": "PK"
+    }
+  }
+  </script>
 </head>
 <body data-page="home">
   <div id="site-header"></div>
@@ -21,6 +58,7 @@
           <span class="eyebrow">HANNAN COMPUTERS & PRINTERS</span>
           <h1>Digital, printing and computer solutions <span>under one roof.</span></h1>
           <p>Fast, dependable services for students, families and businesses in Mamukanjan - from online applications to professional printing and computer accessories.</p>
+          <p class="urdu-line" lang="ur" dir="rtl">پرنٹنگ، فوٹو کاپی، آن لائن اپلائی، گرافک ڈیزائننگ اور کمپیوٹر کا سامان — سب کچھ ایک ہی جگہ۔ بنگلہ چوک، ماموں کنجن۔</p>
           <div class="hero-actions">
             <a class="button primary" href="services.html">Explore Services</a>
             <a class="button secondary" href="catalog.html">View Catalog</a>
@@ -48,7 +86,9 @@
         <div><span class="eyebrow">WHAT WE DO</span><h2>Popular HCS services</h2></div>
         <a class="text-link" href="services.html">View all services <i class="bi bi-arrow-right"></i></a>
       </div>
-      <div id="home-services" class="card-grid card-grid-3 loading-grid" aria-live="polite"></div>
+      <div id="home-services" class="card-grid card-grid-3 loading-grid" aria-live="polite">
+        <noscript><p>Printing, photocopy, scanning, online apply, graphic design, flex banners, visiting cards, passport size photos, mug printing, vehicle registration and transfer. <a href="services.html">See all services</a>.</p></noscript>
+      </div>
     </section>
 
     <section class="section surface-section">
@@ -71,5 +111,8 @@
     </section>
   </main>
   <div id="site-footer"></div>
+
+  <!-- Replace 92XXXXXXXXXX with your WhatsApp number (country code, no + or 0), e.g. 923001234567 -->
+  <a class="wa-float" href="https://wa.me/92XXXXXXXXXX?text=Assalam%20o%20Alaikum%2C%20HCS%20se%20rabta%20karna%20hai" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><i class="bi bi-whatsapp"></i> WhatsApp</a>
 </body>
 </html>
