@@ -61,7 +61,7 @@ const CFG = {
           <nav class="desktop-nav" aria-label="Main navigation">${navLink("index.html","Home","home")}${navLink("services.html","Services","services")}${navLink("jobs.html","Jobs","jobs")}${navLink("downloads.html","Downloads","downloads")}${navLink("tools.html","Tools","tools")}${navLink("catalog.html","Shop","catalog")}${navLink("track-order.html","Track Order","track")}${navLink("contact.html","Contact","contact")}</nav>
           <div class="header-actions"><a class="saved-link" href="catalog.html?saved=1"><i class="bi bi-heart"></i> Saved <span data-saved-count>${favourites.size}</span></a><button class="menu-toggle" type="button" aria-expanded="false" aria-label="Open menu"><i class="bi bi-list"></i></button></div>
         </div>
-        <nav class="mobile-nav" aria-label="Mobile navigation">${navLink("index.html","Home","home")}${navLink("services.html","Services","services")}${navLink("jobs.html","Jobs","jobs")}${navLink("downloads.html","Downloads","downloads")}${navLink("catalog.html","Shop","catalog")}${navLink("track-order.html","Track Order","track")}${navLink("contact.html","Contact","contact")}</nav>
+        <nav class="mobile-nav" aria-label="Mobile navigation">${navLink("index.html","Home","home")}${navLink("services.html","Services","services")}${navLink("jobs.html","Jobs","jobs")}${navLink("downloads.html","Downloads","downloads")}${navLink("tools.html","Tools","tools")}${navLink("catalog.html","Shop","catalog")}${navLink("track-order.html","Track Order","track")}${navLink("contact.html","Contact","contact")}</nav>
       </header>`;
     if(footer)footer.innerHTML=`
       <footer class="site-footer">
