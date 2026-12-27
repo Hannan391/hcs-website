@@ -1,20 +1,10 @@
 (()=>{"use strict";
-const $=s=>document.querySelector(s),grid=$("#tools-grid"),workspace=$("#tools-workspace"),content=$("#tool-content"),status=$("#tools-status");if(!grid||!workspace)return;
-const tools={
-"image-compress":{title:"Image Compressor",html:'<label class="tool-field">Choose image<input id="tool-file" type="file" accept="image/*"></label><label class="tool-field">Image quality <output id="quality-value">82%</output><input id="tool-quality" type="range" min="30" max="100" value="82"></label><label class="tool-field">Output format<select id="tool-format"><option value="image/webp">WebP (recommended)</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></label><button class="button primary" id="tool-run">Compress Image</button>'},
-"image-resize":{title:"Image Resizer",html:'<label class="tool-field">Choose image<input id="tool-file" type="file" accept="image/*"></label><div class="tool-fields-row"><label class="tool-field">Width (px)<input id="tool-width" type="number" min="1" max="10000" placeholder="1200"></label><label class="tool-field">Height (px)<input id="tool-height" type="number" min="1" max="10000" placeholder="1200"></label></div><label class="tool-check"><input id="tool-lock" type="checkbox" checked> Keep original aspect ratio</label><button class="button primary" id="tool-run">Resize Image</button>'},
-"jpg-png":{title:"JPG to PNG Converter",html:'<label class="tool-field">Choose JPG/JPEG image<input id="tool-file" type="file" accept="image/jpeg,.jpg,.jpeg"></label><button class="button primary" id="tool-run">Convert to PNG</button>'},
-"pdf-jpg":{title:"PDF to JPG",html:'<label class="tool-field">Choose PDF file<input id="tool-file" type="file" accept="application/pdf,.pdf"></label><label class="tool-field">Page number<input id="tool-page" type="number" min="1" value="1"></label><button class="button primary" id="tool-run">Convert page to JPG</button><small>Converts one selected page at a time.</small>'},
-"jpg-pdf":{title:"JPG to PDF",html:'<label class="tool-field">Choose image files<input id="tool-file" type="file" accept="image/jpeg,image/png" multiple></label><button class="button primary" id="tool-run">Create PDF</button>'},
-"pdf-merge":{title:"PDF Merger",html:'<label class="tool-field">Choose at least two PDF files<input id="tool-file" type="file" accept="application/pdf,.pdf" multiple></label><button class="button primary" id="tool-run">Merge PDFs</button>'},
-"age":{title:"Age Calculator",html:'<label class="tool-field">Date of birth<input id="tool-dob" type="date"></label><button class="button primary" id="tool-run">Calculate Age</button><div class="tool-result" id="tool-result"></div>'},
-};
-function say(m,e=false){status.textContent=m;status.classList.toggle("error",e)}
-function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
-function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(new Error("Required library could not load. Check your internet connection."));document.head.appendChild(s)})}
-function imageFrom(f){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("Image could not be opened."))};im.src=u})}
-function blobOf(c,t,q){return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error("Could not create output image.")),t,q))}
-function canvasOf(im,w,h){const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);return c}
-function openTool(id){const x=tools[id];if(!x)return;grid.hidden=true;workspace.hidden=false;$("#tool-title").textContent=x.title;content.innerHTML=x.html;say("");$("#tool-quality")?.addEventListener("input",e=>$("#quality-value").textContent=e.target.value+"%");$("#tool-run")?.addEventListener("click",()=>run(id).catch(e=>say(e.message||"Something went wrong.",true)));workspace.scrollIntoView({behavior:"smooth",block:"start"})}
-async function run(id){say("Working...");if(id==="age"){const v=$("#tool-dob").value,dob=new Date(v+"T00:00:00"),now=new Date();if(!v||dob>now)throw new Error("Please enter a valid date of birth.");let y=now.getFullYear()-dob.getFullYear(),m=now.getMonth()-dob.getMonth(),d=now.getDate()-dob.getDate();if(d<0){m--;d+=new Date(now.getFullYear(),now.getMonth(),0).getDate()}if(m<0){y--;m+=12}$("#tool-result").textContent="Your age is "+y+" years, "+m+" months and "+d+" days.";say("Age calculated.");return}}
-;
+const search=document.getElementById("tools-search");
+const cards=[...document.querySelectorAll(".tools-card")];
+const tabs=[...document.querySelectorAll("[data-tool-category]")];
+let category="all";
+function filter(){const q=(search?.value||"").trim().toLowerCase();cards.forEach(card=>{const text=(card.dataset.search||card.innerText).toLowerCase();const cat=card.dataset.category||"";card.hidden=!(text.includes(q)&&(category==="all"||cat===category));});}
+search?.addEventListener("input",filter);
+tabs.forEach(tab=>tab.addEventListener("click",()=>{category=tab.dataset.toolCategory||"all";tabs.forEach(t=>t.classList.toggle("active",t===tab));filter();}));
+filter();
+})();
