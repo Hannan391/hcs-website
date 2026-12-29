@@ -431,7 +431,8 @@ const CFG = {
       }
       finish();
     };
-    script.src=`${CFG.BACKEND_URL}${CFG.BACKEND_URL.includes("?")?"&":"?"}api=public&callback=hcsDataCallback&_=${Date.now()}`;
+    const api=PAGE==="catalog"?"shop":"public";
+    script.src=`${CFG.BACKEND_URL}${CFG.BACKEND_URL.includes("?")?"&":"?"}api=${api}&callback=hcsDataCallback&_=${Date.now()}`;
     script.onerror=()=>{
       if(PAGE==="catalog"){
         const grid=document.getElementById("products-grid");
