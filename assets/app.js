@@ -389,6 +389,18 @@ const CFG = {
   }
 
   async function loadData(){
+    // The Shop must never display an old browser snapshot while waiting for live stock.
+    // Other pages may still use the cache for a faster first paint.
+    if(PAGE==="catalog"){
+      DATA={settings:{},services:[],jobs:[],downloads:[],products:[],schemes:[],education:[],knowledge:[]};
+      const grid=document.getElementById("products-grid");
+      const count=document.getElementById("product-count");
+      if(grid)grid.innerHTML='<div class="empty-state"><i class="bi bi-arrow-repeat"></i><p>Loading latest products...</p></div>';
+      if(count)count.textContent="Loading products...";
+      if(CFG.BACKEND_URL&&CFG.BACKEND_URL.startsWith("http"))loadRemoteData();
+      else if(grid)grid.innerHTML='<div class="empty-state"><p>Shop data service is not configured.</p></div>';
+      return;
+    }
     const cached=window.HCSDataCache?.read();
     if(cached){
       DATA=currentData(cached);renderPage();applySettings();
@@ -401,16 +413,41 @@ const CFG = {
         else renderPage();
       }catch(error){renderPage()}
     }
-    // Show local/cached content immediately, then refresh from the live Apps Script backend.
     if(CFG.BACKEND_URL&&CFG.BACKEND_URL.startsWith("http"))loadRemoteData();
   }
 
   function loadRemoteData(){
     const script=document.createElement("script");
-    const cleanup=()=>script.remove();
-    window.hcsDataCallback=data=>{if(data&&!data.error){window.HCSDataCache?.write(data);DATA=currentData(data);renderPage();applySettings()}cleanup()};
+    let finished=false;
+    const finish=()=>{if(finished)return;finished=true;script.remove();};
+    window.hcsDataCallback=data=>{
+      if(finished)return;
+      if(data&&!data.error){
+        window.HCSDataCache?.write(data);
+        DATA=currentData(data);renderPage();applySettings();
+      }else if(PAGE==="catalog"){
+        const grid=document.getElementById("products-grid");
+        if(grid)grid.innerHTML='<div class="empty-state"><p>Latest products could not be loaded. Please refresh the page.</p></div>';
+      }
+      finish();
+    };
     script.src=`${CFG.BACKEND_URL}${CFG.BACKEND_URL.includes("?")?"&":"?"}api=public&callback=hcsDataCallback&_=${Date.now()}`;
-    script.onerror=cleanup;document.body.appendChild(script);setTimeout(cleanup,9000);
+    script.onerror=()=>{
+      if(PAGE==="catalog"){
+        const grid=document.getElementById("products-grid");
+        if(grid)grid.innerHTML='<div class="empty-state"><p>Shop is temporarily unavailable. Please refresh in a moment.</p></div>';
+      }
+      finish();
+    };
+    document.body.appendChild(script);
+    setTimeout(()=>{
+      if(finished)return;
+      if(PAGE==="catalog"){
+        const grid=document.getElementById("products-grid");
+        if(grid)grid.innerHTML='<div class="empty-state"><p>Loading is taking longer than usual. Please refresh in a moment.</p></div>';
+      }
+      finish();
+    },45000);
   }
 
   function applySettings(){
