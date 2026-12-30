@@ -395,7 +395,7 @@ const CFG = {
       DATA={settings:{},services:[],jobs:[],downloads:[],products:[],schemes:[],education:[],knowledge:[]};
       const grid=document.getElementById("products-grid");
       const count=document.getElementById("product-count");
-      if(grid)grid.innerHTML='<div class="empty-state"><i class="bi bi-arrow-repeat"></i><p>Loading latest products...</p></div>';
+      if(grid)grid.innerHTML='<div class="hcs-shop-loader" role="status" aria-live="polite"><span class="hcs-loader-ring" aria-hidden="true"></span><strong>Getting the latest products</strong><span class="hcs-loader-sub">Please wait while we update the shop...</span><span class="hcs-loader-track" aria-hidden="true"><span></span></span><span class="hcs-loader-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>';
       if(count)count.textContent="Loading products...";
       if(CFG.BACKEND_URL&&CFG.BACKEND_URL.startsWith("http"))loadRemoteData();
       else if(grid)grid.innerHTML='<div class="empty-state"><p>Shop data service is not configured.</p></div>';
