@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Statelife ID Card Copy</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f0;color:#17211d;font:14px Arial,sans-serif}
+header{background:#08734d;color:#fff;padding:14px;text-align:center;font-weight:700;font-size:16px;line-height:1.6}header small{display:block;font-weight:400;opacity:.85}
+main{max-width:1250px;margin:16px auto;padding:0 12px;display:grid;grid-template-columns:380px minmax(0,1fr);gap:16px;align-items:start}
+section{background:#fff;border:1px solid #d5e0da;border-radius:10px;padding:14px}h3{color:#08734d;margin:16px 0 8px;font-size:14px}
+label{display:block;font-weight:700;margin:6px 0 3px}input,select,button{font:inherit}input[type=number],input[type=file],select{width:100%;padding:7px;border:1px solid #c5d3cb;border-radius:6px}input[type=range]{width:100%;accent-color:#08734d}
+button{padding:8px 11px;border:1px solid #c5d3cb;border-radius:6px;background:#f7faf8;cursor:pointer}.primary{background:#08734d;color:#fff;border-color:#08734d;font-weight:700}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ed{display:block;max-width:100%;margin-top:6px;touch-action:none;cursor:crosshair;border-radius:6px}.ed:not([width]){display:none}
+#status{padding:9px;background:#eaf5ee;border-radius:6px;margin-top:8px}#status.bad{background:#fdecea;color:#9b1c13}
+#preview{position:sticky;top:8px;height:calc(100vh - 16px);overflow:hidden;background:#e3eae6;display:flex;gap:12px;justify-content:center;align-items:flex-start}
+.sheet{flex:none;width:210mm;height:296.8mm;background:#fff;overflow:hidden}
+.grid{display:grid;justify-content:center;align-content:start}.card{position:relative}.card img{width:100%;height:100%;display:block}
+.card.border{outline:.25mm solid #222;outline-offset:-.25mm}
+.card.marks:before,.card.marks:after{content:"";position:absolute;left:-4mm;right:-4mm;height:0;border-top:.2mm solid #000;clip-path:polygon(0 -1mm,3mm -1mm,3mm 1mm,calc(100% - 3mm) 1mm,calc(100% - 3mm) -1mm,100% -1mm,100% 1mm,0 1mm)}
+.card.marks:before{top:0}.card.marks:after{bottom:0}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#preview{position:static;height:auto}}
+@page{size:A4;margin:0}@media print{body{background:#fff}header,.side{display:none}main{display:block;margin:0;padding:0;max-width:none}section{border:0;padding:0}#preview{display:block;position:static;height:auto;overflow:visible;background:#fff}.sheet{zoom:1!important;margin:0;break-after:page}.sheet:last-child{break-after:auto}}
+</style></head><body>
+<header><h1 style="margin:0;font-size:22px">Statelife ID Card Copy</h1>HANNAN COMPUTERS &amp; PRINTERS | 0334-6395391<small lang="ur" dir="rtl">کسی بھی طرح کا سافٹ وئیر بنوانے کے لیے رابطہ کریں</small></header>
+<main><section class="side">
+<div id="inputs"></div>
+<p>Photo lagate hi card khud pehchana jata hai. Ghalat ho to 4 hare nuqte card ke konon par khainchein.</p>
+<h3>Image Enhancement</h3>
+<label>Brightness</label><input id="bright" type="range" min="-60" max="60" value="0">
+<label>Contrast</label><input id="contrast" type="range" min="70" max="160" value="100">
+<label>Sharpness</label><input id="sharp" type="range" min="0" max="3" step=".25" value="0">
+<label>Scan filter</label><select id="filter"><option value="magic">Magic Color (saaya hataye)</option><option value="auto">Auto enhance</option><option value="gray">Grayscale</option><option value="bw">B&amp;W scan</option><option value="none">Original</option></select>
+<h3>Print Settings</h3>
+<div class="two">
+<div><label>Copies (rows)</label><select id="copies"><option selected>1</option><option>2</option><option>3</option><option>4</option></select></div>
+<div><label>Cut style</label><select id="style"><option value="border">Border</option><option value="marks">Cut marks</option><option value="">None</option></select></div>
+<div><label>Width (mm)</label><input id="cw" type="number" step=".1" value="85.6"></div>
+<div><label>Height (mm)</label><input id="ch" type="number" step=".1" value="54"></div>
+<div><label>Top/side margin</label><input id="margin" type="number" step=".5" value="8"></div>
+<div><label>Center gap</label><input id="cg" type="number" step=".5" value="14"></div>
+<div><label>Row gap</label><input id="rg" type="number" step=".5" value="9"></div>
+<div></div></div>
+<div id="status"></div><div class="row"><button class="primary" id="print">Print / Save PDF</button><button id="clear">Next customer</button></div>
+<p>Print: A4, Scale 100%, <b>one-sided</b>. Front aur back ek hi page par aate hain.</p>
+</section><section id="preview"></section></main>
+<script>
+const $=id=>document.getElementById(id),SIDES=['front','back'],S={front:{},back:{}},KEYS=['copies','style','cw','ch','margin','cg','rg'],val=id=>parseFloat($(id).value)||0,make=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+$('inputs').innerHTML=SIDES.map(s=>`<h3>${s==='front'?'Front side':'Back side'}</h3><input type="file" accept="image/*" id="${s}"><canvas class="ed" id="${s}Ed"></canvas><div class="row"><button data-s="${s}" data-a="rot">Rotate ↷</button><button data-s="${s}" data-a="detect">Auto detect</button><button data-s="${s}" data-a="full">Full image</button></div>`).join('');
+document.querySelectorAll('canvas.ed').forEach(c=>c.removeAttribute('width'));
+function full(c){return[[0,0],[c.width,0],[c.width,c.height],[0,c.height]]}
+function detect(src){const k=Math.min(1,320/Math.max(src.width,src.height)),w=Math.round(src.width*k),h=Math.round(src.height*k),c=make(w,h),x=c.getContext('2d');x.drawImage(src,0,0,w,h);const d=x.getImageData(0,0,w,h).data,edge=[[],[],[]];for(let i=0;i<w*h;i++){const px=i%w,py=i/w|0;if(px<3||py<3||px>w-4||py>h-4)for(let j=0;j<3;j++)edge[j].push(d[i*4+j])}const bg=edge.map(a=>a.sort((p,q)=>p-q)[a.length>>1]),mask=new Uint8Array(w*h);for(let i=0;i<w*h;i++)mask[i]=Math.hypot(d[i*4]-bg[0],d[i*4+1]-bg[1],d[i*4+2]-bg[2])>35?1:0;let best=[];for(let i=0;i<w*h;i++){if(!mask[i])continue;const q=[i];mask[i]=0;for(let n=0;n<q.length;n++){const p=q[n],px=p%w;for(const t of[px?p-1:-1,px<w-1?p+1:-1,p-w,p+w])if(t>=0&&t<w*h&&mask[t]){mask[t]=0;q.push(t)}}if(q.length>best.length)best=q}if(best.length<w*h*.12)return null;const sc=[p=>-(p%w)-(p/w|0),p=>(p%w)-(p/w|0),p=>(p%w)+(p/w|0),p=>(p/w|0)-(p%w)];return sc.map(f=>{let m=best[0],v=f(m);for(const p of best){const n=f(p);if(n>v){v=n;m=p}}return[(m%w)/k,(m/w|0)/k]})}
+function drawEd(s){const o=S[s],e=$(s+'Ed');if(!o.src){e.removeAttribute('width');return}const k=Math.min(1,700/o.src.width);e.width=o.src.width*k;e.height=o.src.height*k;o.k=k;const x=e.getContext('2d');x.drawImage(o.src,0,0,e.width,e.height);x.strokeStyle='#00c853';x.fillStyle='#00c853';x.lineWidth=3;x.beginPath();o.pts.forEach((p,i)=>x[i?'lineTo':'moveTo'](p[0]*k,p[1]*k));x.closePath();x.stroke();o.pts.forEach(p=>{x.beginPath();x.arc(p[0]*k,p[1]*k,11,0,7);x.fill()})}
+function warp(o){const W=Math.round(val('cw')*11.81),H=Math.round(val('ch')*11.81),[p0,p1,p2,p3]=o.pts,dx1=p1[0]-p2[0],dx2=p3[0]-p2[0],dy1=p1[1]-p2[1],dy2=p3[1]-p2[1],sx=p0[0]-p1[0]+p2[0]-p3[0],sy=p0[1]-p1[1]+p2[1]-p3[1],den=dx1*dy2-dx2*dy1||1,g=(sx*dy2-dx2*sy)/den,q=(dx1*sy-sx*dy1)/den,a=p1[0]-p0[0]+g*p1[0],b=p3[0]-p0[0]+q*p3[0],c=p1[1]-p0[1]+g*p1[1],e=p3[1]-p0[1]+q*p3[1],sw=o.src.width,sh=o.src.height,src=o.src.getContext('2d').getImageData(0,0,sw,sh).data,out=new ImageData(W,H),t=out.data;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const u=x/(W-1),v=y/(H-1),z=g*u+q*v+1,X=Math.max(0,Math.min(sw-1.001,(a*u+b*v+p0[0])/z)),Y=Math.max(0,Math.min(sh-1.001,(c*u+e*v+p0[1])/z)),ix=X|0,iy=Y|0,fx=X-ix,fy=Y-iy,i=(iy*sw+ix)*4,j=(y*W+x)*4;for(let n=0;n<3;n++)t[j+n]=(src[i+n]*(1-fx)+src[i+4+n]*fx)*(1-fy)+(src[i+sw*4+n]*(1-fx)+src[i+sw*4+4+n]*fx)*fy;t[j+3]=255}o.flat=out}
+function light(d,W,H){const n=8,m=5,map=[];for(let j=0;j<m;j++)for(let i=0;i<n;i++){const a=[[],[],[]];for(let y=j*H/m|0;y<(j+1)*H/m;y+=4)for(let x=i*W/n|0;x<(i+1)*W/n;x+=4){const p=(y*W+x)*4;for(let c=0;c<3;c++)a[c].push(d[p+c])}map.push(a.map(v=>v.sort((p,q)=>p-q)[v.length*.9|0]))}return(x,y,c)=>{const u=Math.max(0,Math.min(n-1.001,x*n/W-.5)),v=Math.max(0,Math.min(m-1.001,y*m/H-.5)),i=u|0,j=v|0,a=u-i,b=v-j,k=j*n+i;return(map[k][c]*(1-a)+map[k+1][c]*a)*(1-b)+(map[k+n][c]*(1-a)+map[k+n+1][c]*a)*b}}
+function enhance(img){const W=img.width,H=img.height,d=new Uint8ClampedArray(img.data),mode=$('filter').value;if(mode==='magic'||mode==='bw'){const bg=light(img.data,W,H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;for(let c=0;c<3;c++)d[i+c]*=Math.max(.9,Math.min(1.7,245/(bg(x,y,c)||1)))}}let lo=0,hi=255;if(mode!=='none'){const hist=new Array(256).fill(0);for(let i=0;i<d.length;i+=4)hist[(d[i]*3+d[i+1]*6+d[i+2])/10|0]++;const cut=W*H*.01;for(let n=0;lo<255&&(n+=hist[lo])<cut;)lo++;for(let n=0;hi>0&&(n+=hist[hi])<cut;)hi--;if(hi-lo<60){lo=0;hi=255}}let sum,R=20,W1=W+1;if(mode==='bw'){sum=new Float64Array(W1*(H+1));for(let y=0;y<H;y++){let r=0;for(let x=0;x<W;x++){const i=(y*W+x)*4;r+=(d[i]*3+d[i+1]*6+d[i+2])/10;sum[(y+1)*W1+x+1]=sum[y*W1+x+1]+r}}}const br=val('bright'),co=val('contrast')/100,sat=mode==='magic'?1.25:1;for(let i=0;i<d.length;i+=4){const gray=(d[i]*3+d[i+1]*6+d[i+2])/10;let flat=null;if(mode==='gray')flat=gray;if(mode==='bw'){const x=i/4%W,y=i/4/W|0,x0=Math.max(0,x-R),x1=Math.min(W,x+R+1),y0=Math.max(0,y-R),y1=Math.min(H,y+R+1),avg=(sum[y1*W1+x1]-sum[y0*W1+x1]-sum[y1*W1+x0]+sum[y0*W1+x0])/((x1-x0)*(y1-y0));flat=gray<avg*.88||gray<90?0:255}for(let c=0;c<3;c++){let v=flat??gray+(d[i+c]-gray)*sat;if(mode!=='bw')v=(v-lo)*255/(hi-lo);d[i+c]=(v-128)*co+128+br}}const amt=val('sharp')*.35+(mode==='magic'||mode==='auto'?.25:0);if(amt){const b=d.slice();for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=(y*W+x)*4;for(let n=0;n<3;n++)d[i+n]=b[i+n]+amt*(4*b[i+n]-b[i+n-4]-b[i+n+4]-b[i+n-W*4]-b[i+n+W*4])}}const c=make(W,H);c.getContext('2d').putImageData(new ImageData(d,W,H),0,0);return c.toDataURL('image/jpeg',.95)}
+function render(){const n=val('copies'),cw=val('cw'),ch=val('ch'),m=val('margin'),cg=val('cg'),rg=val('rg'),card=s=>`<div class="card ${$('style').value}">${S[s].url?`<img src="${S[s].url}" alt="${s}">`:''}</div>`;$('preview').innerHTML=`<div class="sheet" style="padding:${m}mm 0"><div class="grid" style="grid-template-columns:repeat(2,${cw}mm);grid-auto-rows:${ch}mm;gap:${rg}mm ${cg}mm">${(card('front')+card('back')).repeat(n)}</div></div>`;const fits=2*cw+cg+2*m<=210&&n*ch+(n-1)*rg+2*m<=296,miss=SIDES.filter(s=>!S[s].src);$('status').className=fits?'':'bad';$('status').textContent=!fits?'A4 par poora nahi aa raha: copies, margin ya gap kam karein.':miss.length?'Photo lagayein: '+miss.join(', '):'Tayyar hai. Preview check karke print karein.';fit()}
+function fit(){const p=$('preview'),small=innerWidth<=900;let k=(p.clientWidth-30)/794;if(!small)k=Math.min(k,(p.clientHeight-30)/1122);document.querySelectorAll('.sheet').forEach(sh=>sh.style.zoom=Math.min(1,k))}
+addEventListener('resize',fit);
+function process(s){const o=S[s];if(o.src){warp(o);o.url=enhance(o.flat)}}
+function update(s){drawEd(s);process(s);render()}
+function load(s,file){const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,2000/Math.max(img.width,img.height)),c=make(Math.round(img.width*k),Math.round(img.height*k));c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);S[s]={src:c,pts:detect(c)||full(c)};update(s)};img.onerror=()=>alert('Ye image nahi khul saki. JPG ya PNG use karein.');img.src=u}
+SIDES.forEach(s=>{$(s).onchange=e=>e.target.files[0]&&load(s,e.target.files[0]);const c=$(s+'Ed');let drag=null;const pos=e=>{const r=c.getBoundingClientRect(),o=S[s];return[Math.max(0,Math.min(o.src.width,(e.clientX-r.left)/r.width*o.src.width)),Math.max(0,Math.min(o.src.height,(e.clientY-r.top)/r.height*o.src.height))]};c.onpointerdown=e=>{const p=pos(e),ds=S[s].pts.map(q=>Math.hypot(q[0]-p[0],q[1]-p[1]));drag=ds.indexOf(Math.min(...ds));c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(drag!==null){S[s].pts[drag]=pos(e);drawEd(s)}};c.onpointerup=c.onpointercancel=()=>{if(drag!==null){drag=null;update(s)}}});
+$('inputs').onclick=e=>{const{s,a}=e.target.dataset;if(!a||!S[s].src)return;const o=S[s];if(a==='rot'){const c=make(o.src.height,o.src.width),x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(o.src,0,0);o.src=c;o.pts=detect(c)||full(c)}else o.pts=(a==='detect'&&detect(o.src))||full(o.src);update(s)};
+['bright','contrast','sharp','filter'].forEach(id=>$(id).onchange=()=>{SIDES.forEach(s=>{if(S[s].flat)S[s].url=enhance(S[s].flat)});render()});
+function save(){try{localStorage.setItem('statelifeId',JSON.stringify(KEYS.map(k=>$(k).value)))}catch(e){}}
+KEYS.forEach(k=>$(k).onchange=()=>{save();if(k==='cw'||k==='ch')SIDES.forEach(process);render()});
+try{JSON.parse(localStorage.getItem('statelifeId')).forEach((v,i)=>$(KEYS[i]).value=v)}catch(e){}
+$('print').onclick=()=>window.print();
+$('clear').onclick=()=>{SIDES.forEach(s=>{S[s]={};$(s).value='';drawEd(s)});['bright','sharp'].forEach(i=>$(i).value=0);$('contrast').value=100;$('filter').value='magic';render()};
+render();
+</script></body></html>
